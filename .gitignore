@@ -1,0 +1,8 @@
+__pycache__/
+/.venv/
+/dist/
+*.egg-info/
+/figures/fig_*.png
+!/figures/fig_schematic.png
+/figures/*.mp4
+/spherical-profiles.png

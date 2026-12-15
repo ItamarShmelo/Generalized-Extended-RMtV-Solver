@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "generalized-extended-rmtv-solver"
+version = "0.1.0"
+description = "Self-similar blast waves with equilibrium radiation diffusion, energy, and pressure"
+readme = "README.md"
+requires-python = "==3.12.*"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "numpy",
+    "scipy",
+]
+
+[project.optional-dependencies]
+examples = ["matplotlib>=3.7"]
+
+[tool.hatch.build.targets.wheel]
+only-include = [
+    "generalized_rmtv_solver.py",
+    "generalized_sedov_solver.py",
+    "_generalized_rmtv_utils.py",
+]
+
+[tool.hatch.build.targets.sdist]
+only-include = [
+    ".gitignore",
+    "LICENSE",
+    "README.md",
+    "pyproject.toml",
+    "uv.lock",
+    "generalized_rmtv_solver.py",
+    "generalized_sedov_solver.py",
+    "_generalized_rmtv_utils.py",
+    "examples.py",
+    "no_radiation.py",
+    "figures/fig_schematic.png",
+    "figures/spherical-quickstart.png",
+]
