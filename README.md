@@ -53,6 +53,113 @@ The examples are the seven benchmark cases of the accompanying paper. All have $
 
 The ideal gas has $e=\mathcal{F}T$. The power-law gas has $e=\mathcal{F}T^{1.6}\rho^{-0.15}$ and the opacity $\kappa_t\propto T^{-\alpha}\rho^{1.2}$. Case 7 is Case 3 without diffusion. Each diffusion case generates physical profiles, dimensionless profiles with the integration path, and a plot of the root-search trials. Case 7 generates physical and dimensionless profiles in one figure. The parameters and stored roots are in [`examples.py`](examples.py): `CASES` holds Cases 1–6 and `ADIABATIC_CASES` holds Case 7.
 
+## Evaluate the fitted profiles
+
+Need the benchmark profiles without running a solver? [`evaluate_fits.py`](evaluate_fits.py) evaluates closed-form fits to all seven cases at any radius and time. It is a single file that **needs only the Python standard library**, so you can copy it straight into your own code.
+
+![Case 6, spherical, power-law gas: fitted density, velocity and temperature over the semi-analytic solution, with the fit errors below.](figures/fitted-profiles-case-6.png)
+
+*Case 6 when its shock reaches 1 au. Top: the fits lie on the semi-analytic solution. Bottom: their errors, relative to the local value and to the peak of the profile in each region. The shaded band marks the radiative precursor.*
+
+From the command line:
+
+```bash
+python evaluate_fits.py {CASE_NUM} {TIME [s]} {RADII [cm]}
+```
+
+`{CASE_NUM}` is 1 to 7, and `{RADII [cm]}` is one radius or a grid of radii separated by spaces. For example, Case 6 at 5.767 h on a grid of three radii:
+
+```console
+$ python evaluate_fits.py 6 20761 0 1.2e13 2.0e13
+# r [cm]  rho [g/cm^3]  u [cm/s]  T [K]  p [erg/cm^3]  E_rad [erg/cm^3]  S [erg/cm^2/s]
+0.000000e+00 1.660048e-08 0.000000e+00 1.002639e+06 3.876987e+08 7.645901e+09 0.000000e+00
+1.200000e+13 2.072326e-07 3.506196e+08 1.013703e+06 3.372930e+09 7.989030e+09 -3.901092e+17
+2.000000e+13 5.411317e-08 6.351060e+07 8.009565e+05 7.389969e+08 3.113772e+09 3.624962e+18
+```
+
+From Python, `evaluate(case, r, t)` returns a dictionary for one radius and time:
+
+```python
+from evaluate_fits import evaluate
+
+AU = 1.495978707e13  # cm
+
+state = evaluate(case=6, r=0.9 * AU, t=20761.0)
+print(f"{state['rho']:.3e} g/cm³, {state['u']:.3e} cm/s, {state['T']:.3e} K")
+# 4.197e-07 g/cm³, 4.023e+08 cm/s, 1.035e+06 K
+```
+
+| Key | Quantity | Unit |
+| --- | --- | --- |
+| `rho` | Density | g/cm³ |
+| `u` | Velocity | cm/s |
+| `T` | Temperature of the gas and radiation | K |
+| `p` | Gas pressure | erg/cm³ |
+| `E_rad` | Radiation energy density $aT^4$ | erg/cm³ |
+| `S` | Radiative heat flux | erg/cm²/s |
+
+The total pressure is `p + E_rad / 3`. The fits hold for the parameters of the seven cases. For other parameters, use the solvers.
+
+### Accuracy
+
+The density, velocity and temperature errors stay **below 0.30%** of the peak of each profile, taken separately behind the shock and in the precursor. The table lists the largest maximum and mean errors among the three profiles.
+
+| Case | Geometry and gas | Maximum error | Mean error |
+| :---: | --- | ---: | ---: |
+| 1 | Planar, ideal gas | 0.0137% | 0.00440% |
+| 2 | Cylindrical, ideal gas | 0.293% | 0.0645% |
+| 3 | Spherical, ideal gas | 0.212% | 0.0416% |
+| 4 | Planar, power-law gas | 0.0690% | 0.0133% |
+| 5 | Cylindrical, power-law gas | 0.166% | 0.0398% |
+| 6 | Spherical, power-law gas | 0.244% | 0.0587% |
+| 7 | Spherical, ideal gas, adiabatic | 0.0770% | 0.0249% |
+
+The heat flux is less accurate behind the shock, where it is a small difference of large terms. Its error there reaches 2.3% of its peak in that region in Case 4 and stays below 0.8% in the other cases.
+
+Open a case to compare its fits with the semi-analytic solution:
+
+<details>
+<summary><b>Case 1</b>: planar, ideal gas</summary>
+
+![Case 1, planar, ideal gas: fitted density, velocity and temperature over the semi-analytic solution, with the fit errors below.](figures/fitted-profiles-case-1.png)
+
+</details>
+
+<details>
+<summary><b>Case 2</b>: cylindrical, ideal gas</summary>
+
+![Case 2, cylindrical, ideal gas: fitted density, velocity and temperature over the semi-analytic solution, with the fit errors below.](figures/fitted-profiles-case-2.png)
+
+</details>
+
+<details>
+<summary><b>Case 3</b>: spherical, ideal gas</summary>
+
+![Case 3, spherical, ideal gas: fitted density, velocity and temperature over the semi-analytic solution, with the fit errors below.](figures/fitted-profiles-case-3.png)
+
+</details>
+
+<details>
+<summary><b>Case 4</b>: planar, power-law gas</summary>
+
+![Case 4, planar, power-law gas: fitted density, velocity and temperature over the semi-analytic solution, with the fit errors below.](figures/fitted-profiles-case-4.png)
+
+</details>
+
+<details>
+<summary><b>Case 5</b>: cylindrical, power-law gas</summary>
+
+![Case 5, cylindrical, power-law gas: fitted density, velocity and temperature over the semi-analytic solution, with the fit errors below.](figures/fitted-profiles-case-5.png)
+
+</details>
+
+<details>
+<summary><b>Case 7</b>: spherical, ideal gas, adiabatic</summary>
+
+![Case 7, spherical, ideal gas, adiabatic: fitted density, velocity and temperature over the semi-analytic solution, with the fit errors below.](figures/fitted-profiles-case-7.png)
+
+</details>
+
 ## Build the package
 
 ```bash
